@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MMCC – Track Complaint</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --navy: #0d1b3e; --navy2: #152347; --gold: #f5c518; --gold2: #e0a800;
+      --white: #f4f6fb; --soft: #e2e8f6; --muted: #8494b8;
+      --border: rgba(245,197,24,0.18); --card: #182a52;
+      --red: #e84545; --green: #27ae60; --orange: #e67e22; --radius: 12px;
+      --shadow: 0 20px 60px rgba(0,0,0,0.45);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Nunito', sans-serif; background: var(--navy);
+      color: var(--white); min-height: 100vh; padding-bottom: 60px;
+      background-image:
+        radial-gradient(ellipse 60% 40% at 80% 10%, rgba(245,197,24,0.07) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 50% at 10% 90%, rgba(13,27,62,0.9) 0%, transparent 70%);
+    }
+    .hero {
+      background: linear-gradient(135deg, #0a1530 0%, #1a3068 100%);
+      border-bottom: 3px solid var(--gold);
+      padding: 28px 24px 24px; text-align: center; animation: fadeDown 0.6s ease both;
+    }
+    .college-logo { display: inline-flex; align-items: center; gap: 14px; margin-bottom: 10px; }
+    .logo-icon {
+      width: 44px; height: 44px; background: var(--gold); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem; box-shadow: 0 0 0 4px rgba(245,197,24,0.2);
+    }
+    .college-name .short { font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem; letter-spacing: 0.1em; color: var(--gold); line-height: 1; }
+    .college-name .full  { font-size: 0.65rem; color: var(--muted); letter-spacing: 0.12em; text-transform: uppercase; }
+    .hero h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(1.8rem, 5vw, 2.8rem); letter-spacing: 0.06em; color: var(--white); line-height: 1;
+    }
+    .hero h1 em { color: var(--gold); font-style: normal; }
+
+    .main { max-width: 640px; margin: 0 auto; padding: 40px 20px; }
+
+    /* ─── SEARCH CARD ─── */
+    .search-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); box-shadow: var(--shadow);
+      padding: 36px 36px 30px; position: relative; overflow: hidden;
+      animation: fadeUp 0.6s 0.1s ease both; opacity: 0; animation-fill-mode: both;
+      margin-bottom: 24px;
+    }
+    .search-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0;
+      height: 3px; background: linear-gradient(90deg, var(--gold), transparent);
+    }
+    .search-title {
+      font-family: 'Bebas Neue', sans-serif; font-size: 1.8rem;
+      letter-spacing: 0.08em; color: var(--white); margin-bottom: 4px;
+    }
+    .search-sub { font-size: 0.78rem; color: var(--muted); margin-bottom: 24px; }
+
+    .search-row { display: flex; gap: 10px; }
+    .search-row input {
+      flex: 1; background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(245,197,24,0.2); border-radius: 8px;
+      padding: 13px 16px; color: var(--white);
+      font-family: 'Nunito', sans-serif; font-size: 0.95rem;
+      letter-spacing: 0.05em; text-transform: uppercase;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .search-row input:focus {
+      outline: none; border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(245,197,24,0.12);
+    }
+    .search-row input::placeholder { color: var(--muted); text-transform: none; }
+    .btn-search {
+      padding: 13px 22px; background: var(--gold); color: var(--navy);
+      border: none; border-radius: 8px;
+      font-family: 'Bebas Neue', sans-serif; font-size: 1.1rem; letter-spacing: 0.1em;
+      cursor: pointer; transition: all 0.2s; white-space: nowrap;
+    }
+    .btn-search:hover { background: var(--gold2); transform: translateY(-1px); }
+
+    .alert { padding: 10px 14px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; margin-top: 14px; display: none; }
+    .alert.error { background: rgba(232,69,69,0.12); border: 1px solid rgba(232,69,69,0.3); color: #ff8080; }
+    .alert.show { display: block; }
+
+    /* ─── RESULT CARD ─── */
+    .result-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); box-shadow: var(--shadow);
+      overflow: hidden; display: none;
+      animation: fadeUp 0.4s ease both;
+    }
+
+    .result-header {
+      background: linear-gradient(135deg, rgba(245,197,24,0.1) 0%, transparent 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 22px 28px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .ticket-id {
+      font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem;
+      letter-spacing: 0.1em; color: var(--gold);
+    }
+    .status-badge {
+      padding: 5px 16px; border-radius: 99px;
+      font-size: 0.72rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
+    }
+    .status-Pending    { background: rgba(230,126,34,0.15); border: 1px solid rgba(230,126,34,0.4); color: #f39c12; }
+    .status-InReview   { background: rgba(52,152,219,0.15); border: 1px solid rgba(52,152,219,0.4); color: #3498db; }
+    .status-Resolved   { background: rgba(39,174,96,0.15);  border: 1px solid rgba(39,174,96,0.4);  color: var(--green); }
+    .status-Rejected   { background: rgba(232,69,69,0.15);  border: 1px solid rgba(232,69,69,0.4);  color: var(--red); }
+
+    .result-body { padding: 0; }
+    .info-row {
+      display: flex; gap: 16px; padding: 14px 28px;
+      border-bottom: 1px solid var(--border); font-size: 0.82rem;
+    }
+    .info-row:last-child { border-bottom: none; }
+    .info-label { color: var(--muted); font-weight: 800; min-width: 140px; }
+    .info-val { color: var(--soft); flex: 1; line-height: 1.6; }
+
+    /* ─── TIMELINE ─── */
+    .timeline-section {
+      padding: 22px 28px; border-top: 1px solid var(--border);
+    }
+    .tl-title {
+      font-size: 0.7rem; font-weight: 800; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--gold); margin-bottom: 18px;
+    }
+    .tl-item {
+      display: flex; gap: 14px; margin-bottom: 18px;
+    }
+    .tl-item:last-child { margin-bottom: 0; }
+    .tl-dot-wrap { display: flex; flex-direction: column; align-items: center; }
+    .tl-dot {
+      width: 12px; height: 12px; border-radius: 50%;
+      background: var(--muted); border: 2px solid var(--border);
+      flex-shrink: 0; margin-top: 3px;
+    }
+    .tl-dot.done  { background: var(--green); border-color: var(--green); }
+    .tl-dot.active{ background: var(--gold);  border-color: var(--gold); box-shadow: 0 0 8px rgba(245,197,24,0.4); }
+    .tl-line {
+      flex: 1; width: 1px; background: var(--border); margin: 4px 0;
+    }
+    .tl-content { flex: 1; }
+    .tl-event { font-size: 0.82rem; font-weight: 700; color: var(--white); }
+    .tl-time  { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+    .tl-note  { font-size: 0.78rem; color: var(--soft); margin-top: 6px; line-height: 1.5; background: rgba(255,255,255,0.03); padding: 8px 12px; border-radius: 6px; border-left: 2px solid var(--gold); }
+
+    /* ─── PRIORITY ─── */
+    .prio-Urgent { color: var(--red); }
+    .prio-High   { color: #f39c12; }
+    .prio-Medium { color: var(--gold); }
+    .prio-Low    { color: var(--muted); }
+
+    /* ─── BACK ─── */
+    .back-link { text-align: center; margin-top: 20px; font-size: 0.75rem; color: var(--muted); }
+    .back-link a { color: var(--gold); text-decoration: none; font-weight: 700; }
+    .back-link a:hover { text-decoration: underline; }
+
+    @keyframes fadeDown { from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeUp   { from { opacity: 0; transform: translateY(20px);  } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body>
+
+  <div class="hero">
+    <div class="college-logo">
+      <div class="logo-icon">🎓</div>
+      <div class="college-name">
+        <div class="short">MMCC</div>
+        <div class="full">Mahatma Gandhi College</div>
+      </div>
+    </div>
+    <h1>TRACK <em>COMPLAINT</em></h1>
+  </div>
+
+  <div class="main">
+
+    <div class="search-card">
+      <div class="search-title">Track Your Complaint</div>
+      <div class="search-sub">Enter your ticket ID to check the current status and updates</div>
+
+      <div class="search-row">
+        <input type="text" id="ticketInput" placeholder="e.g. MMCC-0001" maxlength="20"
+               oninput="this.value = this.value.toUpperCase()"
+               onkeydown="if(event.key==='Enter') trackComplaint()"/>
+        <button class="btn-search" onclick="trackComplaint()">TRACK →</button>
+      </div>
+      <div class="alert error" id="trackAlert"></div>
+    </div>
+
+    <!-- RESULT -->
+    <div class="result-card" id="resultCard">
+
+      <div class="result-header">
+        <div>
+          <div class="ticket-id" id="resTicket">MMCC-0001</div>
+          <div style="font-size:.72rem;color:var(--muted);margin-top:2px;" id="resDate">Submitted on —</div>
+        </div>
+        <div class="status-badge" id="resBadge">Pending</div>
+      </div>
+
+      <div class="result-body">
+        <div class="info-row"><span class="info-label">Category</span>    <span class="info-val" id="resCat">—</span></div>
+        <div class="info-row"><span class="info-label">Priority</span>    <span class="info-val" id="resPrio">—</span></div>
+        <div class="info-row"><span class="info-label">Department</span>  <span class="info-val" id="resDept">—</span></div>
+        <div class="info-row"><span class="info-label">Description</span> <span class="info-val" id="resDesc">—</span></div>
+        <div class="info-row" id="replyRow" style="display:none;">
+          <span class="info-label">Admin Reply</span>
+          <span class="info-val" id="resReply" style="color:var(--green);">—</span>
+        </div>
+      </div>
+
+      <!-- TIMELINE -->
+      <div class="timeline-section">
+        <div class="tl-title">📋 Status Timeline</div>
+        <div id="timeline"></div>
+      </div>
+
+    </div>
+
+    <div class="back-link">
+      <a href="index.html">← Back to Complaint Box</a>
+    </div>
+
+  </div>
+
+  <script>
+    function trackComplaint() {
+      const ticket = document.getElementById('ticketInput').value.trim();
+      if (!ticket) { showAlert('Please enter a ticket ID.'); return; }
+      if (!ticket.startsWith('MMCC-')) { showAlert('Invalid format. Ticket ID should look like MMCC-0001'); return; }
+
+      // Clear previous
+      hideAlert();
+      document.getElementById('resultCard').style.display = 'none';
+
+      fetch(`/track?ticket=${encodeURIComponent(ticket)}`)
+        .then(r => r.json())
+        .then(data => {
+          if (!data.found) { showAlert('No complaint found with this ticket ID. Please check and try again.'); return; }
+          renderResult(data);
+        })
+        .catch(() => showAlert('Server error. Please try again.'));
+    }
+
+    function renderResult(c) {
+      document.getElementById('resTicket').textContent = c.ticket_id;
+      document.getElementById('resDate').textContent   = 'Submitted on ' + formatDate(c.submitted_at);
+      document.getElementById('resCat').textContent    = c.category;
+      document.getElementById('resDept').textContent   = c.department + ' · ' + c.year;
+      document.getElementById('resDesc').textContent   = c.description;
+
+      const prioEl = document.getElementById('resPrio');
+      prioEl.textContent = c.priority || 'Not specified';
+      prioEl.className   = 'info-val prio-' + (c.priority || 'Low');
+
+      const badge = document.getElementById('resBadge');
+      badge.textContent = c.status;
+      badge.className   = 'status-badge status-' + c.status.replace(' ', '');
+
+      if (c.admin_reply) {
+        document.getElementById('resReply').textContent = c.admin_reply;
+        document.getElementById('replyRow').style.display = 'flex';
+      } else {
+        document.getElementById('replyRow').style.display = 'none';
+      }
+
+      renderTimeline(c);
+      document.getElementById('resultCard').style.display = 'block';
+    }
+
+    function renderTimeline(c) {
+      const statusOrder = ['Pending', 'In Review', 'Resolved'];
+      const curIdx = statusOrder.findIndex(s => s.toLowerCase() === c.status.toLowerCase());
+
+      const events = [
+        { label: 'Complaint Submitted',    time: c.submitted_at, note: null },
+        { label: 'Under Review by Admin',  time: c.reviewed_at,  note: null },
+        { label: 'Response Provided',      time: c.resolved_at,  note: c.admin_reply },
+      ];
+
+      const tl = document.getElementById('timeline');
+      tl.innerHTML = events.map((ev, i) => {
+        const isDone   = i < curIdx || (i === curIdx && c.status === 'Resolved');
+        const isActive = i === curIdx && c.status !== 'Resolved';
+        const dotClass = isDone ? 'done' : isActive ? 'active' : '';
+        const showLine = i < events.length - 1;
+
+        return `<div class="tl-item">
+          <div class="tl-dot-wrap">
+            <div class="tl-dot ${dotClass}"></div>
+            ${showLine ? '<div class="tl-line"></div>' : ''}
+          </div>
+          <div class="tl-content">
+            <div class="tl-event" style="color:${isDone ? 'var(--white)' : isActive ? 'var(--gold)' : 'var(--muted)'}">${ev.label}</div>
+            <div class="tl-time">${ev.time ? formatDate(ev.time) : isDone || isActive ? 'In progress…' : 'Awaiting…'}</div>
+            ${ev.note ? `<div class="tl-note">${escH(ev.note)}</div>` : ''}
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function formatDate(str) {
+      if (!str) return '—';
+      const d = new Date(str);
+      return d.toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    }
+
+    function showAlert(msg) {
+      const el = document.getElementById('trackAlert');
+      el.textContent = msg; el.className = 'alert error show';
+    }
+    function hideAlert() {
+      document.getElementById('trackAlert').className = 'alert error';
+    }
+    function escH(s) {
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+  </script>
+</body>
+</html>
